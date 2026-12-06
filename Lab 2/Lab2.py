@@ -1,69 +1,47 @@
 import random
-import math
 
-cities = [(0, 0), (1, 5), (5, 2), (6, 6), (8, 3), (2, 1)]
-num_cities = len(cities)
+def objective_func(pos):
+    # Minimize Sphere function: sum(x_i^2)
+    return sum(x**2 for x in pos)
 
-def dist(c1, c2):
-    return math.hypot(c1[0] - c2[0], c1[1] - c2[1])
+def pso():
+    # Take user inputs
+    num_particles = int(input("Enter number of particles (e.g., 30): "))
+    dim = int(input("Enter number of dimensions (e.g., 2): "))
+    iterations = int(input("Enter number of iterations (e.g., 100): "))
+    w = float(input("Enter inertia weight w (e.g., 0.5): "))
+    c1 = float(input("Enter cognitive coefficient c1 (e.g., 1.5): "))
+    c2 = float(input("Enter social coefficient c2 (e.g., 1.5): "))
+    low = float(input("Enter lower bound (e.g., -10): "))
+    high = float(input("Enter upper bound (e.g., 10): "))
 
-dist_matrix = [[dist(cities[i], cities[j]) for j in range(num_cities)] for i in range(num_cities)]
+    positions = [[random.uniform(low, high) for _ in range(dim)] for _ in range(num_particles)]
+    velocities = [[random.uniform(-1, 1) for _ in range(dim)] for _ in range(num_particles)]
+    pbest_pos = [list(p) for p in positions]
+    pbest_val = [objective_func(p) for p in positions]
 
-def aco_tsp():
-    num_ants = 10
-    iterations = 50
-    alpha = 1.0   
-    beta = 2.0    
-    rho = 0.5     
-    Q = 100.0
-    pheromone = [[1.0 for _ in range(num_cities)] for _ in range(num_cities)]
-
-    best_tour = None
-    best_length = float('inf')
+    gbest_idx = pbest_val.index(min(pbest_val))
+    gbest_pos = list(pbest_pos[gbest_idx])
+    gbest_val = pbest_val[gbest_idx]
 
     for _ in range(iterations):
-        all_tours = []
-        for _ in range(num_ants):
-            start = random.randint(0, num_cities - 1)
-            tour = [start]
-            unvisited = set(range(num_cities)) - {start}
+        for i in range(num_particles):
+            val = objective_func(positions[i])
+            if val < pbest_val[i]:
+                pbest_val[i] = val
+                pbest_pos[i] = list(positions[i])
+                if val < gbest_val:
+                    gbest_val = val
+                    gbest_pos = list(positions[i])
 
-            while unvisited:
-                curr = tour[-1]
-                probs = []
-                for nxt in unvisited:
-                    tau = pheromone[curr][nxt] ** alpha
-                    eta = (1.0 / (dist_matrix[curr][nxt] + 1e-10)) ** beta
-                    probs.append((nxt, tau * eta))
+            for d in range(dim):
+                r1, r2 = random.random(), random.random()
+                velocities[i][d] = (w * velocities[i][d] +
+                                    c1 * r1 * (pbest_pos[i][d] - positions[i][d]) +
+                                    c2 * r2 * (gbest_pos[d] - positions[i][d]))
+                positions[i][d] += velocities[i][d]
 
-                total = sum(p for _, p in probs)
-                r = random.uniform(0, total)
-                cum = 0
-                for nxt, p in probs:
-                    cum += p
-                    if r <= cum:
-                        tour.append(nxt)
-                        unvisited.remove(nxt)
-                        break
+    print(f"\nBest Position: {[round(x, 4) for x in gbest_pos]}, Min Value: {gbest_val:.6f}")
 
-            length = sum(dist_matrix[tour[i]][tour[(i + 1) % num_cities]] for i in range(num_cities))
-            all_tours.append((tour, length))
-
-            if length < best_length:
-                best_length = length
-                best_tour = tour
-
-        for i in range(num_cities):
-            for j in range(num_cities):
-                pheromone[i][j] *= (1 - rho)
-
-        for tour, length in all_tours:
-            deposit = Q / length
-            for i in range(num_cities):
-                u, v = tour[i], tour[(i + 1) % num_cities]
-                pheromone[u][v] += deposit
-                pheromone[v][u] += deposit
-
-    print(f"Best Tour: {best_tour}, Shortest Distance: {best_length:.4f}")
-
-aco_tsp()
+if __name__ == "__main__":
+    pso()

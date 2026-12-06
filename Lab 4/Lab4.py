@@ -2,6 +2,7 @@ import random
 import math
 
 def objective_func(pos):
+    # Minimize f(x) = sum(x_i^2)
     return sum(x**2 for x in pos)
 
 def levy_flight(dim, beta=1.5):
@@ -15,16 +16,17 @@ def levy_flight(dim, beta=1.5):
     return step
 
 def cuckoo_search():
-    n_nests = 25
-    dim = 2
-    pa = 0.25
-    iterations = 100
-    bounds = (-10, 10)
+    # Take user inputs
+    n_nests = int(input("Enter number of host nests (e.g., 25): "))
+    dim = int(input("Enter number of dimensions (e.g., 2): "))
+    pa = float(input("Enter discovery probability pa (0.0 to 1.0, e.g., 0.25): "))
+    iterations = int(input("Enter number of iterations (e.g., 100): "))
+    low = float(input("Enter lower bound (e.g., -10): "))
+    high = float(input("Enter upper bound (e.g., 10): "))
 
-    nests = [[random.uniform(*bounds) for _ in range(dim)] for _ in range(n_nests)]
+    nests = [[random.uniform(low, high) for _ in range(dim)] for _ in range(n_nests)]
     fitness = [objective_func(n) for n in nests]
 
-    # 7. Iterate
     for _ in range(iterations):
         for i in range(n_nests):
             step = levy_flight(dim)
@@ -42,10 +44,11 @@ def cuckoo_search():
 
         num_abandon = int(pa * n_nests)
         for i in range(n_nests - num_abandon, n_nests):
-            nests[i] = [random.uniform(*bounds) for _ in range(dim)]
+            nests[i] = [random.uniform(low, high) for _ in range(dim)]
             fitness[i] = objective_func(nests[i])
 
     best_idx = fitness.index(min(fitness))
-    print(f"Best Nest: {[round(x, 4) for x in nests[best_idx]]}, Min Fitness: {fitness[best_idx]:.6f}")
+    print(f"\nBest Nest: {[round(x, 4) for x in nests[best_idx]]}, Min Fitness: {fitness[best_idx]:.6f}")
 
-cuckoo_search()
+if __name__ == "__main__":
+    cuckoo_search()

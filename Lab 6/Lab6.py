@@ -2,15 +2,19 @@ import random
 from concurrent.futures import ThreadPoolExecutor
 
 def objective_func(pos):
+    # Minimize f(x, y) = (x - 3)^2 + (y + 2)^2
     return (pos[0] - 3)**2 + (pos[1] + 2)**2
 
 def parallel_cellular_algorithm():
-    rows, cols = 5, 5
+    # Take user inputs
+    rows = int(input("Enter number of grid rows (e.g., 5): "))
+    cols = int(input("Enter number of grid columns (e.g., 5): "))
+    iterations = int(input("Enter number of iterations (e.g., 50): "))
+    low = float(input("Enter lower bound (e.g., -10): "))
+    high = float(input("Enter upper bound (e.g., 10): "))
     dim = 2
-    iterations = 50
-    bounds = (-10, 10)
 
-    grid = [[[random.uniform(*bounds) for _ in range(dim)] for _ in range(cols)] for _ in range(rows)]
+    grid = [[[random.uniform(low, high) for _ in range(dim)] for _ in range(cols)] for _ in range(rows)]
 
     def get_neighbors(r, c):
         neighbors = []
@@ -33,13 +37,13 @@ def parallel_cellular_algorithm():
     with ThreadPoolExecutor() as executor:
         for _ in range(iterations):
             coords = [(r, c) for r in range(rows) for c in range(cols)]
-            # 4 & 5. Evaluate Fitness & Update States in Parallel
             updated_flat = list(executor.map(update_cell, coords))
             for idx, (r, c) in enumerate(coords):
                 grid[r][c] = updated_flat[idx]
 
     all_cells = [cell for row in grid for cell in row]
     best_cell = min(all_cells, key=objective_func)
-    print(f"Best Cell: {[round(x, 4) for x in best_cell]}, Min Fitness: {objective_func(best_cell):.6f}")
+    print(f"\nBest Cell: {[round(x, 4) for x in best_cell]}, Min Fitness: {objective_func(best_cell):.6f}")
 
-parallel_cellular_algorithm()
+if __name__ == "__main__":
+    parallel_cellular_algorithm()

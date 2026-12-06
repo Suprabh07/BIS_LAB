@@ -1,22 +1,24 @@
 import random
 
 def objective_func(pos):
+    # Minimize f(x) = sum(x_i^2)
     return sum(x**2 for x in pos)
 
 def gwo():
-    num_wolves = 20
-    dim = 2
-    iterations = 100
-    bounds = (-10, 10)
+    # Take user inputs
+    num_wolves = int(input("Enter number of wolves (minimum 3, e.g., 20): "))
+    dim = int(input("Enter number of dimensions (e.g., 2): "))
+    iterations = int(input("Enter number of iterations (e.g., 100): "))
+    low = float(input("Enter lower bound (e.g., -10): "))
+    high = float(input("Enter upper bound (e.g., 10): "))
 
-    wolves = [[random.uniform(*bounds) for _ in range(dim)] for _ in range(num_wolves)]
+    wolves = [[random.uniform(low, high) for _ in range(dim)] for _ in range(num_wolves)]
 
-    # 6. Iterate
     for t in range(iterations):
         wolves.sort(key=objective_func)
         alpha, beta, delta = wolves[0], wolves[1], wolves[2]
 
-        a = 2 - t * (2 / iterations)  # Linearly decreases from 2 to 0
+        a = 2 - t * (2 / iterations)
 
         for i in range(num_wolves):
             new_pos = []
@@ -37,6 +39,7 @@ def gwo():
             wolves[i] = new_pos
 
     best_wolf = min(wolves, key=objective_func)
-    print(f"Alpha Wolf Position: {[round(x, 4) for x in best_wolf]}, Min Fitness: {objective_func(best_wolf):.6f}")
+    print(f"\nAlpha Wolf Position: {[round(x, 4) for x in best_wolf]}, Min Fitness: {objective_func(best_wolf):.6f}")
 
-gwo()
+if __name__ == "__main__":
+    gwo()
